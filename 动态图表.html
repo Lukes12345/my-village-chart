@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寒武纪财务大屏监测</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        body { margin: 0; background-color: #0A162C; color: #fff; font-family: 'PingFang SC', sans-serif; display: flex; flex-direction: column; align-items: center; }
+        .header { text-align: center; padding: 20px 0; font-size: 28px; font-weight: bold; width: 100%; box-shadow: 0 2px 10px rgba(0,255,255,0.2); margin-bottom: 20px;}
+        .container { display: flex; flex-wrap: wrap; width: 95%; max-width: 1400px; justify-content: space-between; }
+        .chart-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(0,255,255,0.2); border-radius: 8px; width: 48%; height: 400px; margin-bottom: 20px; padding: 10px; box-sizing: border-box; }
+        /* 适配手机端竖屏展示，如果是手机让图表上下排列 */
+        @media screen and (max-width: 800px) { .chart-box { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="header">寒武纪资产负债动态分析 (2019-2023)</div>
+    <div class="container">
+        <!-- 重点：这里是两个放图表的容器 -->
+        <div id="chart1" class="chart-box"></div>
+        <div id="chart2" class="chart-box"></div>
+    </div>
+    <script>
+        // ======= 左侧：柱状折线复合图 =======
+        var chart1 = echarts.init(document.getElementById('chart1'));
+        chart1.setOption({
+            title: { text: '近五年资产负债率与总额趋势', textStyle: { color: '#fff' } },
+            tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+            legend: { data: ['资产总计(亿)', '负债合计(亿)', '资产负债率(%)'], textStyle: { color: '#fff' }, bottom: 0 },
+            xAxis: { type: 'category', data: ['2019', '2020', '2021', '2022', '2023'], axisLine: { lineStyle: { color: '#aaa' } } },
+            yAxis: [
+                { type: 'value', name: '金额(亿)', axisLine: { lineStyle: { color: '#aaa' } }, splitLine: { lineStyle: { color: '#333' } } },
+                { type: 'value', name: '比率(%)', min: 0, max: 25, axisLine: { lineStyle: { color: '#aaa' } }, splitLine: { show: false } }
+            ],
+            series: [
+                { name: '资产总计(亿)', type: 'bar', data: [46.68, 73.09, 69.89, 57.70, 64.18], itemStyle: { color: '#00E5FF' }, animationDuration: 2000 },
+                { name: '负债合计(亿)', type: 'bar', data: [3.12, 8.78, 10.09, 8.31, 6.89], itemStyle: { color: '#FF3D00' }, animationDuration: 2500 },
+                { name: '资产负债率(%)', type: 'line', yAxisIndex: 1, data: [6.68, 12.01, 14.44, 14.40, 10.73], itemStyle: { color: '#FFD600' }, symbolSize: 8, lineStyle: { width: 3 }, animationDuration: 3000 }
+            ]
+        });
+
+        // ======= 右侧：资产穿透旭日图 =======
+        var chart2 = echarts.init(document.getElementById('chart2'));
+        var sunburstData = [{
+            name: '总资产\n64.18亿', 
+            children: [
+                { name: '流动资产\n56.48亿', value: 56.48, itemStyle: { color: '#29B6F6' }, children: [
+                    { name: '货币资金\n39.54亿', value: 39.54, itemStyle: { color: '#4FC3F7' } },
+                    { name: '交易金融资产\n7.00亿', value: 7.00, itemStyle: { color: '#81D4FA' } },
+                    { name: '应收账款\n6.44亿', value: 6.44, itemStyle: { color: '#B3E5FC' } },
+                    { name: '存货\n0.99亿', value: 0.99, itemStyle: { color: '#E1F5FE' } },
+                    { name: '其他流动', value: 2.51, itemStyle: { color: '#0288D1' } }
+                ]},
+                { name: '非流动资产\n7.70亿', value: 7.70, itemStyle: { color: '#FFA726' }, children: [
+                    { name: '固定资产及其他\n7.70亿', value: 7.70, itemStyle: { color: '#FFCC80' } }
+                ]}
+            ]
+        }];
+        chart2.setOption({
+            title: { text: '2023年度资产结构穿透 (旭日图)', textStyle: { color: '#fff' } },
+            tooltip: { trigger: 'item' },
+            series: {
+                type: 'sunburst',
+                data: sunburstData,
+                radius: [0, '90%'],
+                label: { rotate: 'radial', color: '#333' },
+                itemStyle: { borderColor: '#0A162C', borderWidth: 2 },
+                animationDurationUpdate: 1500
+            }
+        });
+
+        // 窗口大小变化时自适应缩放
+        window.addEventListener('resize', function() { chart1.resize(); chart2.resize(); });
+    </script>
+</body>
+</html>
